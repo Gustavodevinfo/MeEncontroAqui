@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeEncontroAqui</title>
+    <link rel="stylesheet" href="arquivoexterno.css">
+</head>
+<body>
+
+<section class="grid dashbord" id="app">
+    <header class="header item"><img src="Univille.webp" alt=""></header>
+
+    <nav class="sidenav item">
+        <h3>Meses</h3>
+
+        <ul>
+            <li
+                v-for="mes in meses"
+                :key="mes.nome"
+                @click="trocarConteudo(mes.nome)"
+                class="meses"
+            >
+                {{ mes.label }}
+            </li>
+        </ul>
+    </nav>
+
+    <main class="conteudo item">
+        <h2 class="titulo-mes">{{ mesAtualLabel }}</h2>
+
+        <div class="dias-calendario">
+            <div class="dia-card" v-for="dia in totalDias" :key="dia">
+                <div class="dia-titulo">Dia {{ dia }}</div>
+
+                <div class="lista-tarefas">
+                    <div
+                        class="tarefa"
+                        v-for="(tarefa, index) in pegarTarefasDoDia(dia)"
+                        :key="index"
+                    >
+                        <div v-if="!tarefa.editando" class="tarefa-conteudo">
+                            <div class="linha-tarefa">
+                                <label class="checkbox-container">
+                                    <input
+                                        type="checkbox"
+                                        v-model="tarefa.concluida"
+                                        @change="salvarLocalStorage"
+                                    >
+                                </label>
+
+                                <div class="texto-tarefa" :class="{ concluida: tarefa.concluida }">
+                                    <strong>{{ tarefa.titulo }}</strong>
+                                    <p>{{ tarefa.descricao }}</p>
+                                </div>
+                            </div>
+
+                            <div class="acoes-tarefa">
+                                <button class="btn-remover" @click="removerTarefa(dia, index)">
+                                    Remover
+                                </button>
+
+                                <button class="btn-editar" @click="editarTarefa(dia, index)">
+                                    Editar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div v-else>
+                            <input
+                                type="text"
+                                v-model="tarefa.tituloTemp"
+                                maxlength="25"
+                                class="input-tarefa"
+                                placeholder="Editar título"
+                            >
+
+                            <small class="contador-caracteres">
+                                {{ (tarefa.tituloTemp || '').length }}/25
+                            </small>
+
+                            <textarea
+                                v-model="tarefa.descricaoTemp"
+                                class="textarea-tarefa"
+                                placeholder="Editar descrição"
+                            ></textarea>
+
+                            <button class="btn-add" @click="salvarEdicao(dia, index)">
+                                Salvar
+                            </button>
+
+                            <button class="btn-remover" @click="cancelarEdicao(dia, index)">
+                                Cancelar
+                            </button>
+                        </div>
+                    </div>
+
+                    <p v-if="pegarTarefasDoDia(dia).length === 0" class="sem-tarefa">
+                        Nenhuma tarefa
+                    </p>
+                </div>
+
+                <input
+                    type="text"
+                    v-model="novoTitulo[dia]"
+                    maxlength="25"
+                    placeholder="Título da tarefa"
+                    class="input-tarefa"
+                >
+
+                <small class="contador-caracteres">
+                    {{ (novoTitulo[dia] || '').length }}/25
+                </small>
+
+                <textarea
+                    v-model="novaDescricao[dia]"
+                    placeholder="Descrição da tarefa"
+                    class="textarea-tarefa"
+                ></textarea>
+
+                <button class="btn-add" @click="adicionarTarefa(dia)">
+                    Adicionar tarefa
+                </button>
+            </div>
+        </div>
+    </main>
+
+</section>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
